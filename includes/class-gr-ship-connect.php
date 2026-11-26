@@ -53,7 +53,7 @@ class GR_Ship_Connect {
 			array(
 				'source'   => 'woocommerce_shipping',
 				'store'    => home_url( '/' ),
-				'name'     => get_bloginfo( 'name' ),
+				'name'     => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 				'country'  => 'AU',
 				'callback' => add_query_arg( '_wpnonce', wp_create_nonce( 'gr_ship_connect_return' ), admin_url( 'admin-post.php?action=gr_ship_connect_return' ) ),
 				'state'    => $state,
@@ -115,7 +115,7 @@ class GR_Ship_Connect {
 	/** Step 2: Australia Post's sign-in for the merchant's MyPost Business account, returning to the Set-up page. */
 	public static function mypost_start(): void {
 		self::guard( 'gr_ship_mypost_start' );
-		$r = GR_Ship_Api::oauth_start( GR_Ship_Admin::signed_page_url( 'setup', 'gr_ship_mypost_return' ), get_bloginfo( 'name' ) );
+		$r = GR_Ship_Api::oauth_start( GR_Ship_Admin::signed_page_url( 'setup', 'gr_ship_mypost_return' ), wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) );
 		if ( is_wp_error( $r ) || empty( $r['authorize_url'] ) ) {
 			GR_Ship_Admin::bounce( is_wp_error( $r ) ? $r->get_error_message() : __( 'Australia Post sign-in could not be started. Try again.', 'goroute-shipping-for-australia-post' ) );
 		}

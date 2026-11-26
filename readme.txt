@@ -4,7 +4,7 @@ Tags: australia post, mypost business, shipping labels, woocommerce shipping, tr
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,9 @@ No. The plugin only prices shipping; your customer pays you at checkout, and Aus
 6. The Plan page.
 
 == Changelog ==
+
+= 1.0.1 =
+* A store name with an ampersand or quote shows correctly on GoRoute's connection page and on Australia Post's sign-in.
 
 = 1.0.0 =
 * First release: live MyPost Business rates, labels (single, bulk and automatic), tracking in emails and My Account, pickups, Free and Unlimited plans.
