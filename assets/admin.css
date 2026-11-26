@@ -1,0 +1,9 @@
+/* GoRoute Shipping for Australia Post: admin screens only. */
+.gr-ship .gr-ship-step { display: flex; align-items: center; gap: .5em; margin-top: 2em; }
+.gr-ship-dot { display: inline-flex; align-items: center; justify-content: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: #dcdcde; color: #1d2327; font-size: .85em; }
+.gr-ship-dot.is-done { background: #10588c; color: #fff; }
+.gr-ship-ready { border-left: 4px solid #3cd278; background: #fff; padding: .5em 1em; margin: 1.5em 0; }
+.gr-ship-error { color: #b32d2e; }
+.gr-ship-box p { margin: .5em 0; }
+.gr-ship-plan { max-width: 32em; }
+@media (max-width: 782px) { .gr-ship .form-table td input.regular-text { width: 100%; } }
