@@ -4,7 +4,7 @@ Tags: australia post, mypost business, shipping labels, woocommerce shipping, tr
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,6 +87,10 @@ No. The plugin only prices shipping; your customer pays you at checkout, and Aus
 
 == Changelog ==
 
+= 1.0.2 =
+* WooCommerce → Status → Logs now has a "goroute-shipping" log: each price Australia Post returns at checkout, why a cart got no Australia Post rate, and any call to GoRoute that failed, with its reason.
+* An unexpected error while pricing a cart never interrupts the checkout: the zone's other shipping methods are shown and the error is logged.
+
 = 1.0.1 =
 * A store name with an ampersand or quote shows correctly on GoRoute's connection page and on Australia Post's sign-in.
 
@@ -94,6 +98,9 @@ No. The plugin only prices shipping; your customer pays you at checkout, and Aus
 * First release: live MyPost Business rates, labels (single, bulk and automatic), tracking in emails and My Account, pickups, Free and Unlimited plans.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Adds a "goroute-shipping" log in WooCommerce → Status → Logs, so a missing checkout rate shows its reason.
 
 = 1.0.0 =
 First release.

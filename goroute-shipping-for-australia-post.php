@@ -3,7 +3,7 @@
  * Plugin Name:       GoRoute Shipping for Australia Post
  * Plugin URI:        https://goroute.ai/australia-post-shipping.html
  * Description:       Australia Post for WooCommerce: live MyPost Business rates at checkout, labels for every order (one click, in bulk or automatically), tracking on the order and in the customer's email, and pickups. Labels are bought on your own MyPost Business account. Requires a GoRoute account (Free: 10 labels a month).
- * Version:           1.0.1
+ * Version:           1.0.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -22,11 +22,12 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GR_SHIP_VERSION', '1.0.1' );
+define( 'GR_SHIP_VERSION', '1.0.2' );
 define( 'GR_SHIP_PLUGIN_FILE', __FILE__ );
 define( 'GR_SHIP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 
 require_once GR_SHIP_PLUGIN_DIR . 'includes/class-gr-ship-rules.php';
+require_once GR_SHIP_PLUGIN_DIR . 'includes/class-gr-ship-log.php';
 require_once GR_SHIP_PLUGIN_DIR . 'includes/class-gr-ship-api.php';
 require_once GR_SHIP_PLUGIN_DIR . 'includes/class-gr-ship-settings.php';
 require_once GR_SHIP_PLUGIN_DIR . 'includes/class-gr-ship-connect.php';

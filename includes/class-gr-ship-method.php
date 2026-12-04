@@ -40,7 +40,14 @@ class GR_Ship_Method extends WC_Shipping_Method {
 
 	/** @param array $package WooCommerce's shipping package for the cart. */
 	public function calculate_shipping( $package = array() ) {
-		foreach ( self::rates_for_package( $package ) as $r ) {
+		try {
+			$rates = self::rates_for_package( $package );
+		} catch ( \Throwable $t ) {
+			// A checkout is never stopped by this method: no rate, the zone's other methods, and the reason logged.
+			GR_Ship_Log::error( sprintf( 'Checkout rates failed and were skipped: %s in %s:%d', $t->getMessage(), basename( $t->getFile() ), $t->getLine() ) );
+			return;
+		}
+		foreach ( $rates as $r ) {
 			$this->add_rate(
 				array(
 					'id'        => $this->get_rate_id( $r['service'] ),
@@ -159,6 +166,7 @@ class GR_Ship_Method extends WC_Shipping_Method {
 			}
 			$quotes = (array) ( $r['quotes'] ?? array() );
 			set_transient( $key, $quotes, self::RATE_TTL );
+			GR_Ship_Log::info( GR_Ship_Rules::priced_message( $quotes, $weight, $postcode ) );
 		}
 		$rates = GR_Ship_Rules::rates_from( $quotes, $offered, (float) $s['handling_fee'], $pkg );
 		self::problem(
@@ -179,6 +187,11 @@ class GR_Ship_Method extends WC_Shipping_Method {
 				delete_option( 'gr_ship_rate_problem' );
 			}
 			return;
+		}
+		// Checkout asks again on every cart or address change: log a reason once, then again only after ten minutes.
+		$last = get_option( 'gr_ship_rate_problem' );
+		if ( ! is_array( $last ) || ( $last['message'] ?? '' ) !== substr( $message, 0, 300 ) || time() - (int) ( $last['at'] ?? 0 ) >= self::RATE_TTL ) {
+			GR_Ship_Log::warning( 'No Australia Post rate at checkout: ' . $message );
 		}
 		update_option(
 			'gr_ship_rate_problem',

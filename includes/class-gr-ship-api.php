@@ -230,7 +230,10 @@ class GR_Ship_Api {
 			$args['body']                    = wp_json_encode( $body ? $body : new stdClass() );
 		}
 		$res = wp_remote_request( self::base() . $path, $args );
+		// For the log: the path without its query (a return address there can carry a nonce).
+		$where = (string) strtok( $path, '?' );
 		if ( is_wp_error( $res ) ) {
+			GR_Ship_Log::warning( sprintf( 'GoRoute %s %s could not be reached: %s', $method, $where, $res->get_error_message() ) );
 			$e = GR_Ship_Rules::error_message( 0, null );
 			return new WP_Error(
 				'gr_ship_unreachable',
@@ -251,6 +254,9 @@ class GR_Ship_Api {
 				return array();
 			}
 			$json = json_decode( $raw, true );
+			if ( ! is_array( $json ) ) {
+				GR_Ship_Log::warning( sprintf( 'GoRoute %s %s answered %d with a body that is not JSON.', $method, $where, $status ) );
+			}
 			return is_array( $json ) ? $json : new WP_Error(
 				'gr_ship_bad_json',
 				__( 'Unexpected reply from GoRoute.', 'goroute-shipping-for-australia-post' ),
@@ -262,6 +268,7 @@ class GR_Ship_Api {
 		}
 		$json = json_decode( $raw, true );
 		$e    = GR_Ship_Rules::error_message( $status, is_array( $json ) ? $json : null );
+		GR_Ship_Log::warning( sprintf( 'GoRoute %s %s answered %d%s: %s', $method, $where, $status, $e['code'] ? ' ' . $e['code'] : '', $e['message'] ) );
 		return new WP_Error(
 			'gr_ship_http_' . $status,
 			$e['message'],

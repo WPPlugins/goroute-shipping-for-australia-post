@@ -401,6 +401,17 @@ class GR_Ship_Rules {
 	 * ten minutes (WooCommerce asks again whenever the cart or address changes).
 	 * The weight is rounded up to 100 g; a flat-rate package needs no weight or box.
 	 */
+	/** One line for the log: what Australia Post priced for a cart (no address, the postcode only). */
+	public static function priced_message( array $quotes, float $weight_kg, string $postcode ): string {
+		$parts = array();
+		foreach ( $quotes as $q ) {
+			if ( isset( $q['product_id'], $q['price_inc_tax'] ) && is_numeric( $q['price_inc_tax'] ) ) {
+				$parts[] = sprintf( '%s %s', (string) $q['product_id'], number_format( (float) $q['price_inc_tax'], 2, '.', '' ) );
+			}
+		}
+		return sprintf( 'Australia Post priced a %s kg parcel to %s: %s.', $weight_kg, $postcode, $parts ? implode( ', ', $parts ) : 'no price returned' );
+	}
+
 	public static function rate_cache_key( string $account_id, string $from, string $to, float $weight_kg, array $box, string $pkg, array $offered ): string {
 		$parts = self::is_flat_rate( $pkg )
 			? array( $account_id, $from, $to, $pkg, implode( ',', $offered ) )
