@@ -68,6 +68,7 @@ class GR_Ship_Labels {
 				'weight'   => $product ? (float) $product->get_weight() : 0,
 				'quantity' => (int) $item->get_quantity(),
 				'virtual'  => $product ? $product->is_virtual() : false,
+				'class_id' => $product ? (int) $product->get_shipping_class_id() : 0,
 			);
 		}
 		return $lines;
@@ -180,9 +181,15 @@ class GR_Ship_Labels {
 
 		// 1. The shipment: Australia Post assigns the tracking number.
 		if ( '' === (string) $order->get_meta( self::M_SHIPMENT ) ) {
-			$service = self::service( $order );
+			$lines   = self::lines( $order );
+			$asked   = self::service( $order );
+			$service = GR_Ship_Rules::label_service( $asked, GR_Ship_Rules::has_road_only( $lines, GR_Ship_Settings::road_only_classes() ) );
+			if ( $service !== $asked ) {
+				// Placed before the setting, or Express Post as the store's default: the label still goes by road.
+				$order->add_order_note( __( 'Label bought as Parcel Post, not Express Post: this order holds a product in a "Parcel Post only" shipping class (GoRoute Shipping → Set-up).', 'goroute-shipping-for-australia-post' ) );
+			}
 			$weight  = GR_Ship_Rules::order_weight_kg(
-				self::lines( $order ),
+				$lines,
 				(string) get_option( 'woocommerce_weight_unit', 'kg' ),
 				$order->get_meta( self::M_WEIGHT ),
 				$s['default_weight']

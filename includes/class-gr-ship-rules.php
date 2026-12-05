@@ -122,6 +122,55 @@ class GR_Ship_Rules {
 	}
 
 	/**
+	 * The services that may carry goods Australia Post moves by road only (loose
+	 * lithium batteries and other dangerous goods it refuses by air): Parcel Post.
+	 * Express Post travels by air, so it is never offered or used for them.
+	 */
+	const ROAD_SERVICES = array( 'parcel' );
+
+	/** Shipping class ids the store marked "Parcel Post only": positive integers, each once. */
+	public static function class_ids_of( $chosen ): array {
+		$out = array();
+		foreach ( (array) $chosen as $id ) {
+			$id = (int) $id;
+			if ( $id > 0 && ! in_array( $id, $out, true ) ) {
+				$out[] = $id;
+			}
+		}
+		return $out;
+	}
+
+	/** True when a cart or order line (its 'class_id') is in a "Parcel Post only" shipping class. Virtual lines never ship. */
+	public static function has_road_only( array $lines, array $road_only_ids ): bool {
+		$ids = self::class_ids_of( $road_only_ids );
+		if ( ! $ids ) {
+			return false;
+		}
+		foreach ( $lines as $l ) {
+			if ( empty( $l['virtual'] ) && in_array( (int) ( $l['class_id'] ?? 0 ), $ids, true ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The services a cart may be offered: all the store offers, or only the road ones when it holds a road-only product. */
+	public static function services_for( array $offered, bool $road_only ): array {
+		if ( ! $road_only ) {
+			return array_values( $offered );
+		}
+		return array_values( array_intersect( $offered, self::ROAD_SERVICES ) );
+	}
+
+	/** The service an order's label is bought on: the chosen one, Parcel Post when the order holds a road-only product. */
+	public static function label_service( string $chosen, bool $road_only ): string {
+		if ( $road_only && ! in_array( $chosen, self::ROAD_SERVICES, true ) ) {
+			return self::ROAD_SERVICES[0];
+		}
+		return $chosen;
+	}
+
+	/**
 	 * The packaging one order goes in: the one chosen for it, else the store's.
 	 * A store that sends in a flat-rate package sends an order too heavy for one
 	 * (over 5 kg) in its own box instead; an order the merchant put in a

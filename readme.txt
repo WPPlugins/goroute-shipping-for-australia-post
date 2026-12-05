@@ -4,7 +4,7 @@ Tags: australia post, mypost business, shipping labels, woocommerce shipping, tr
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,7 @@ GoRoute is an Australia Post eCommerce partner. You sign in to MyPost Business w
 * **Live rates at checkout.** Parcel Post and Express Post at your MyPost Business prices, for your own box or an Australia Post flat-rate satchel or box. Add a handling fee if you like. If Australia Post is slow to answer, checkout shows your zone's other rates and never stops a sale.
 * **Labels for every order.** One click on the order, in bulk from the Orders list, or automatically when an order is paid (off until you switch it on). A label is never bought twice for the same order.
 * **Tracking.** The tracking number and link go on the order, in the customer's Completed email and on their My Account page, and the delivery status is refreshed for you.
+* **Parcel Post only, where it must be.** Products in a shipping class you choose (loose lithium batteries, say) are never offered Express Post.
 * **Pickups.** Book an Australia Post pickup for the parcels you have labelled, today or the next business day.
 * **Works with the block checkout and High-Performance Order Storage.**
 
@@ -68,6 +69,10 @@ Yes, and you can create it free while connecting. The Free plan includes 10 labe
 
 Not yet: this version prices and labels parcels within Australia. International shipping is planned.
 
+= Can some products go by Parcel Post only? =
+
+Yes. Give those products a WooCommerce shipping class (for example "Batteries") and tick it under Set-up → Parcel Post only. A cart holding one of them is offered Parcel Post only, and its label is bought as Parcel Post. Australia Post carries loose lithium batteries and other dangerous goods by road only, never by Express Post; those parcels still need its "Road Transport Only" label and are lodged over the counter.
+
 = What if a product has no weight? =
 
 The default parcel weight you set in step 4 is used, and you can change the weight on any order before buying its label.
@@ -87,6 +92,9 @@ No. The plugin only prices shipping; your customer pays you at checkout, and Aus
 
 == Changelog ==
 
+= 1.0.3 =
+* "Parcel Post only" in Set-up: tick a shipping class (for example "Batteries") and its products are offered Parcel Post only at checkout, never Express Post, and their labels are bought as Parcel Post. For goods Australia Post carries by road only, such as loose lithium batteries.
+
 = 1.0.2 =
 * WooCommerce → Status → Logs now has a "goroute-shipping" log: each price Australia Post returns at checkout, why a cart got no Australia Post rate, and any call to GoRoute that failed, with its reason.
 * An unexpected error while pricing a cart never interrupts the checkout: the zone's other shipping methods are shown and the error is logged.
@@ -98,6 +106,9 @@ No. The plugin only prices shipping; your customer pays you at checkout, and Aus
 * First release: live MyPost Business rates, labels (single, bulk and automatic), tracking in emails and My Account, pickups, Free and Unlimited plans.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Send chosen products (loose lithium batteries, say) by Parcel Post only: Set-up → Parcel Post only.
 
 = 1.0.2 =
 Adds a "goroute-shipping" log in WooCommerce → Status → Logs, so a missing checkout rate shows its reason.

@@ -117,6 +117,7 @@ class GR_Ship_Wizard {
 			echo '<label style="display:block"><input type="checkbox" name="services[]" value="' . esc_attr( $k ) . '"' . checked( in_array( $k, GR_Ship_Settings::services(), true ), true, false ) . '> ' . esc_html( $svc['title'] ) . '</label>';
 		}
 		echo '</td></tr>';
+		self::road_only_row();
 		echo '<tr><th>' . esc_html__( 'Service when the buyer chose none', 'goroute-shipping-for-australia-post' ) . '</th><td><select name="default_service">';
 		foreach ( GR_Ship_Rules::SERVICES as $k => $svc ) {
 			echo '<option value="' . esc_attr( $k ) . '"' . selected( (string) $s['default_service'], $k, false ) . '>' . esc_html( $svc['title'] ) . '</option>';
@@ -149,6 +150,28 @@ class GR_Ship_Wizard {
 				)
 			) . '</p></div>';
 		}
+	}
+
+	/** "Parcel Post only": the store's shipping classes whose products never go by Express Post. */
+	private static function road_only_row(): void {
+		$classes     = function_exists( 'WC' ) && WC()->shipping() ? (array) WC()->shipping()->get_shipping_classes() : array();
+		$ticked      = GR_Ship_Settings::road_only_classes();
+		$classes_url = admin_url( 'admin.php?page=wc-settings&tab=shipping&section=classes' );
+		echo '<tr><th>' . esc_html__( 'Parcel Post only', 'goroute-shipping-for-australia-post' ) . '</th><td>';
+		if ( ! $classes ) {
+			echo '<p class="description">' . esc_html__( 'You have no shipping classes yet. To send some products by Parcel Post only, create a class (for example "Batteries") and give it to those products, then tick it here.', 'goroute-shipping-for-australia-post' )
+				. ' <a href="' . esc_url( $classes_url ) . '">' . esc_html__( 'Shipping classes', 'goroute-shipping-for-australia-post' ) . '</a></p>';
+		} else {
+			foreach ( $classes as $c ) {
+				if ( ! is_object( $c ) || empty( $c->term_id ) ) {
+					continue;
+				}
+				echo '<label style="display:block"><input type="checkbox" name="road_only_classes[]" value="' . esc_attr( (string) (int) $c->term_id ) . '"' . checked( in_array( (int) $c->term_id, $ticked, true ), true, false ) . '> ' . esc_html( (string) $c->name ) . '</label>';
+			}
+			echo '<p class="description">' . esc_html__( 'Products in a ticked shipping class are offered Parcel Post only at checkout, never Express Post, and their labels are bought as Parcel Post. Use it for goods Australia Post carries by road only, such as loose lithium batteries. Those parcels still need Australia Post\'s "Road Transport Only" label and are lodged over the counter.', 'goroute-shipping-for-australia-post' )
+				. ' <a href="' . esc_url( $classes_url ) . '">' . esc_html__( 'Shipping classes', 'goroute-shipping-for-australia-post' ) . '</a></p>';
+		}
+		echo '</td></tr>';
 	}
 
 	private static function text( string $name, string $label, string $value, int $max, string $help = '' ): void {
@@ -200,6 +223,7 @@ class GR_Ship_Wizard {
 			'height' => (float) ( $box_in['height'] ?? 0 ),
 		);
 		$services = GR_Ship_Rules::services_of( array_map( 'sanitize_key', (array) wp_unslash( $_POST['services'] ?? array() ) ) );
+		$road     = GR_Ship_Rules::class_ids_of( array_map( 'absint', (array) wp_unslash( $_POST['road_only_classes'] ?? array() ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
 		$def      = $in( 'default_service' );
 		$pm       = 'CHARGE_TO_ACCOUNT' === $in( 'payment_method' ) ? 'CHARGE_TO_ACCOUNT' : 'STORED_PAYMENT';
 		$charge   = substr( preg_replace( '/[^A-Za-z0-9]/', '', $in( 'charge_account' ) ), 0, 20 );
@@ -211,6 +235,7 @@ class GR_Ship_Wizard {
 			'default_weight'    => GR_Ship_Rules::weight_input( $in( 'default_weight' ) ),
 			'services'          => $services,
 			'default_service'   => isset( GR_Ship_Rules::SERVICES[ $def ] ) ? $def : 'parcel',
+			'road_only_classes' => $road,
 			'handling_fee'      => $fee,
 			'payment_method'    => $pm,
 			'charge_account'    => 'CHARGE_TO_ACCOUNT' === $pm ? $charge : '',
@@ -231,6 +256,8 @@ class GR_Ship_Wizard {
 		}
 		if ( ! $services ) {
 			$problems[] = __( 'Choose at least one service to offer at checkout.', 'goroute-shipping-for-australia-post' );
+		} elseif ( $road && ! GR_Ship_Rules::services_for( $services, true ) ) {
+			$problems[] = __( 'Products in your Parcel Post only classes get no Australia Post rate at checkout while Parcel Post is not offered. Tick Parcel Post under Services at checkout.', 'goroute-shipping-for-australia-post' );
 		}
 		if ( '' === $sender['phone'] && '' === $sender['email'] ) {
 			$problems[] = __( 'Enter a phone or an email for the sender: Australia Post needs one on every label.', 'goroute-shipping-for-australia-post' );

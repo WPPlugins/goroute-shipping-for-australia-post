@@ -31,6 +31,7 @@ class GR_Ship_Settings {
 			'default_weight'     => 0,
 			'services'           => array( 'parcel', 'express' ),
 			'default_service'    => 'parcel',
+			'road_only_classes'  => array(),
 			'handling_fee'       => 0,
 			'payment_method'     => 'STORED_PAYMENT',
 			'charge_account'     => '',
@@ -86,6 +87,11 @@ class GR_Ship_Settings {
 
 	public static function services(): array {
 		return GR_Ship_Rules::services_of( self::get( 'services' ) );
+	}
+
+	/** The shipping classes whose products go by Parcel Post only (never Express Post). */
+	public static function road_only_classes(): array {
+		return GR_Ship_Rules::class_ids_of( self::get( 'road_only_classes' ) );
 	}
 
 	/** What still stands between the store and a working checkout, in the order it must be done. */

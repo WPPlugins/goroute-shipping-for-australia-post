@@ -93,7 +93,17 @@ class GR_Ship_Method extends WC_Shipping_Method {
 				'weight'   => (float) $product->get_weight(),
 				'quantity' => (int) ( $item['quantity'] ?? 1 ),
 				'virtual'  => $product->is_virtual(),
+				// A variation set to "Same as parent" reads its parent's class here.
+				'class_id' => (int) $product->get_shipping_class_id(),
 			);
+		}
+		// A product in a "Parcel Post only" class (loose lithium batteries, say) never travels by Express Post.
+		if ( GR_Ship_Rules::has_road_only( $lines, GR_Ship_Settings::road_only_classes() ) ) {
+			$offered = GR_Ship_Rules::services_for( $offered, true );
+			if ( ! $offered ) {
+				self::problem( __( 'A cart held a Parcel Post-only product, and Parcel Post is not one of your checkout services, so checkout showed your other rates. Tick Parcel Post under Services at checkout in Set-up.', 'goroute-shipping-for-australia-post' ) );
+				return array();
+			}
 		}
 		$unit   = (string) get_option( 'woocommerce_weight_unit', 'kg' );
 		$weight = GR_Ship_Rules::order_weight_kg( $lines, $unit, 0, $s['default_weight'] );
